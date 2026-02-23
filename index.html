@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="th" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบบันทึกข้อมูลการปฏิบัติงาน</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    html, body {
+      height: 100%;
+    }
+    body {
+      box-sizing: border-box;
+      font-family: 'Sarabun', sans-serif;
+    }
+    .form-input {
+      transition: all 0.2s ease;
+    }
+    .form-input:focus {
+      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      transition: all 0.3s ease;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+    }
+    .card {
+      background: linear-gradient(145deg, #ffffff 0%, #f0f9ff 100%);
+      border: 1px solid #bfdbfe;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-down {
+      animation: slideDown 0.3s ease-out forwards;
+    }
+    .header-gradient {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    }
+  </style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-white">
+  <div class="h-full overflow-auto flex items-start justify-center">
+   <div class="w-full max-w-5xl min-h-full p-4 md:p-6 lg:p-8">
+    <!-- Header -->
+    <div class="header-gradient rounded-lg shadow-md p-6 md:p-7 mb-6 animate-slide-down">
+     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+       <h1 id="main-title" class="text-2xl md:text-3xl font-bold text-white">ระบบบันทึกข้อมูลการปฏิบัติงาน</h1>
+       <p class="text-gray-100 text-base md:text-lg mt-2">(กลุ่มงานที่ 4)</p>
+      </div>
+      <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur px-5 py-2.5 rounded-full text-sm md:text-base w-fit">
+       <svg class="w-5 h-5 text-white flex-shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+       </svg><span class="text-white font-medium">Eworkpermit.doe.go.th</span>
+      </div>
+     </div>
+    </div><!-- Search Section -->
+    <div class="card rounded-lg shadow-md p-6 mb-6 animate-slide-down" style="animation-delay: 0.05s">
+     <div class="flex items-center gap-3 mb-4">
+      <div class="w-10 h-10 bg-gray-200 rounded-lg flex items-center justify-center flex-shrink-0">
+       <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+       </svg>
+      </div>
+      <h2 class="text-lg md:text-xl font-semibold text-gray-800">ค้นหา Case</h2>
+     </div>
+     <div class="flex flex-col md:flex-row gap-3">
+      <input type="text" id="search-case" placeholder="พิมพ์หมายเลข Case..." class="form-input flex-1 px-3 py-3 text-base border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-700"> <button onclick="searchCase()" class="btn-primary text-white px-8 py-3 text-base rounded-lg font-medium flex items-center justify-center gap-2 flex-shrink-0 whitespace-nowrap">
+       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+       </svg><span>เรียกดู</span> </button>
+     </div>
+    </div><!-- Search Results -->
+    <div id="search-results" class="hidden card rounded-lg shadow-md p-5 mb-4 animate-slide-down">
+     <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2">
+       <div class="w-9 h-9 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+        <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+       </div>
+       <h2 class="text-base md:text-lg font-semibold text-gray-800">ผลการค้นหา</h2>
+      </div><button onclick="closeSearchResults()" class="text-gray-400 hover:text-gray-600 p-2">
+       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+       </svg></button>
+     </div>
+     <div id="search-results-content" class="space-y-4"></div>
+    </div><!-- Main Form -->
+    <div class="card rounded-lg shadow-md p-5 md:p-7 animate-slide-down" style="animation-delay: 0.1s">
+     <div class="flex items-center gap-3 mb-6 pb-5 border-b border-gray-200">
+      <div class="w-11 h-11 bg-gradient-to-br from-blue-100 to-blue-50 rounded-lg flex items-center justify-center flex-shrink-0">
+       <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+       </svg>
+      </div>
+      <div>
+       <h2 class="text-lg md:text-xl font-bold text-gray-800">บันทึก Case ใหม่</h2>
+       <p class="text-sm text-gray-500 mt-0.5">กรอกข้อมูลรายละเอียด Case</p>
+      </div>
+     </div>
+     <form id="case-form" class="space-y-6 max-w-4xl">
+      <!-- Row 1 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+       <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2"> <span class="text-red-500">*</span> ลำดับที่ </label> <input type="number" id="sequence" required class="form-input w-full px-3 py-3 text-base border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-700">
+       </div>
+       <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2"> <span class="text-red-500">*</span> วันที่ปัจจุบัน </label> <input type="text" id="current-date" required readonly class="form-input w-full px-3 py-3 text-base border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-700 bg-gray-50">
+       </div>
+       <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2"> <span class="text-red-500">*</span> ชื่อ-นามสกุล </label> <select id="staff-name" required class="form-input w-full px-3 py-3 text-base border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-700"> <option value="">-- เลือกชื่อ --</option> <option value="นายสุเมธ ยิ้มพงษ์">นายสุเมธ ยิ้มพงษ์</option> <option value="นางสาวเมขลา อุดมสิริสถาพร">นางสาวเมขลา อุดมสิริสถาพร</option> <option value="นางสาวทัศวรรณ โสปกระโทก">นางสาวทัศวรรณ โสปกระโทก</option> <option value="นางสาวกานต์พิชชา พิมพ์งาม">นางสาวกานต์พิชชา พิมพ์งาม</option> <option value="นางสาวกุลธิรัตน์ ทีปพรรธน์ธนา">นางสาวกุลธิรัตน์ ทีปพรรธน์ธนา</option> <option value="นายพงศ์พิพัฒน์ อยู่ทองจุ้ย">นายพงศ์พิพัฒน์ อยู่ทองจุ้ย</option> <option value="นางสาวนันทวรรณ บุญเหม">นางสาวนันทวรรณ บุญเหม</option> </select>
+       </div>
+      </div><!-- Row 2 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+       <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2"> <span class="text-red-500">*</span> หมายเลข Case </label> <input type="text" id="case-number" required class="form-input w-full px-3 py-3 text-base border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-700">
+       </div>
+       <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2"> <span class="text-red-500">*</span> ประเภท Case </label> <select id="case-type" required class="form-input w-full px-3 py-3 text-base border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-700"> <option value="">-- เลือก --</option> <option value="ปัญหาระบบ">ปัญหาระบบ</option> <option value="ปัญหาข้อมูล">ปัญหาข้อมูล</option> <option value="ปัญหาการยื่น">ปัญหาการยื่น</option> <option value="ปัญหาการพิจารณา">ปัญหาการพิจารณา</option> <option value="อื่น ๆ">อื่น ๆ</option> </select>
+       </div>
+       <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2">วันเวลาที่ได้รับมอบ</label> <input type="text" id="received-datetime" class="form-input w-full px-3 py-3 text-base border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-700">
+       </div>
+      </div><!-- Row 3 -->
+      <div>
+       <label class="block text-sm font-semibold text-gray-700 mb-2"> <span class="text-red-500">*</span> ปัญหาที่พบ </label> <textarea id="case-problem" required rows="3" class="form-input w-full px-3 py-3 text-base border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-700 resize-none"></textarea>
+      </div><!-- Row 4 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+       <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2"> <span class="text-red-500">*</span> สถานะการดำเนินการ </label> <select id="status" required class="form-input w-full px-3 py-3 text-base border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-700"> <option value="">-- เลือก --</option> <option value="ส่งต่อฝ่ายทะเบียนเพื่อตรวจสอบข้อมูล">ส่งต่อฝ่ายทะเบียนเพื่อตรวจสอบข้อมูล</option> <option value="ส่งต่อ OS เพื่อแก้ไข">ส่งต่อ OS เพื่อแก้ไข</option> <option value="แก้ไขได้เองพร้อมปิดเคส">แก้ไขได้เองพร้อมปิดเคส</option> <option value="ส่งต่อกลุ่มงานพิจารณา 1">ส่งต่อกลุ่มงานพิจารณา 1</option> <option value="ส่งต่อกลุ่มงานพัฒนาระบบ">ส่งต่อกลุ่มงานพัฒนาระบบ</option> <option value="ส่งต่อกลุ่มงานมติ ครม">ส่งต่อกลุ่มงานมติ ครม</option> <option value="แจ้งคำตอบของ OS ให้นายจ้างทราบพร้อมปิดเคส">แจ้งคำตอบของ OS ให้นายจ้างทราบพร้อมปิดเคส</option> <option value="รอเอกสารเพิ่มเติม">รอเอกสารเพิ่มเติม</option> <option value="ปิดเคส">ปิดเคส</option> <option value="ผู้ยื่นแจ้งยกเลิก Case">ผู้ยื่นแจ้งยกเลิก Case</option> </select>
+       </div>
+       <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2">วันเวลาที่แจ้งสถานะล่าสุด</label> <input type="text" id="status-datetime" readonly class="form-input w-full px-3 py-3 text-base border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-700 bg-gray-50">
+       </div>
+      </div><!-- Buttons -->
+      <div class="flex flex-col sm:flex-row gap-3 pt-4">
+       <button type="submit" class="btn-primary text-white px-8 py-3 text-base rounded-lg font-medium flex items-center justify-center gap-2 flex-1 sm:flex-none">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg> บันทึก </button> <button type="button" onclick="editForm()" class="bg-amber-500 hover:bg-amber-600 text-white px-8 py-3 text-base rounded-lg font-medium flex items-center justify-center gap-2 transition-all flex-1 sm:flex-none">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+        </svg> แก้ไข </button> <button type="button" onclick="clearForm()" class="bg-gray-500 hover:bg-gray-600 text-white px-8 py-3 text-base rounded-lg font-medium flex items-center justify-center gap-2 transition-all flex-1 sm:flex-none">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg> ล้าง </button>
+      </div>
+     </form>
+    </div><!-- Footer -->
+    <div class="text-center mt-6 text-gray-400 text-sm">
+     <p>© 2024 กลุ่มงานที่ 4 - กรมการจัดงาน</p>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      system_title: 'ระบบบันทึกข้อมูลการปฏิบัติงาน'
+    };
+
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyx3aA_jA2PNd8CyNYvmw7Bkoonuiu4uuHFFsyB7XdZMs1W0qXi5t1K-jj9n2F1I1jB/exec';
+
+    const thaiMonths = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+      'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+
+    function formatDateTime(date) {
+      const day = String(date.getDate()).padStart(2, '0');
+      const monthName = thaiMonths[date.getMonth()];
+      const year = date.getFullYear() + 543;
+      const hours = String(date.getHours()).padStart(2, '0');
+      const minutes = String(date.getMinutes()).padStart(2, '0');
+      const seconds = String(date.getSeconds()).padStart(2, '0');
+      return `${day} ${monthName} ${year} ${hours}:${minutes}:${seconds}`;
+    }
+
+    function formatDate(date) {
+      const day = String(date.getDate()).padStart(2, '0');
+      const monthName = thaiMonths[date.getMonth()];
+      const year = date.getFullYear() + 543;
+      const hours = String(date.getHours()).padStart(2, '0');
+      const minutes = String(date.getMinutes()).padStart(2, '0');
+      const seconds = String(date.getSeconds()).padStart(2, '0');
+      return `${day} ${monthName} ${year} ${hours}:${minutes}:${seconds}`;
+    }
+
+    function formatThaiDateTimeFromISO(isoString) {
+      if (!isoString) return '-';
+      try {
+        const date = new Date(isoString);
+        return formatDateTime(date);
+      } catch (e) {
+        return '-';
+      }
+    }
+
+    function updateCurrentDateTime() {
+      const now = new Date();
+      document.getElementById('current-date').value = formatDate(now);
+      document.getElementById('status-datetime').value = formatDateTime(now);
+    }
+
+    updateCurrentDateTime();
+    setInterval(updateCurrentDateTime, 1000);
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          const title = config.system_title || defaultConfig.system_title;
+          document.getElementById('main-title').textContent = title;
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['system_title', config.system_title || defaultConfig.system_title]
+        ])
+      });
+    }
+
+    document.getElementById('case-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const formData = {
+        action: 'create',
+        sequence: document.getElementById('sequence').value,
+        currentDate: document.getElementById('current-date').value,
+        staffName: document.getElementById('staff-name').value,
+        caseNumber: document.getElementById('case-number').value,
+        caseType: document.getElementById('case-type').value,
+        receivedDatetime: document.getElementById('received-datetime').value,
+        caseProblem: document.getElementById('case-problem').value,
+        status: document.getElementById('status').value,
+        statusDatetime: document.getElementById('status-datetime').value
+      };
+
+      Swal.fire({
+        title: 'กำลังบันทึกข้อมูล...',
+        html: 'กรุณารอสักครู่',
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading();
+        }
+      });
+
+      try {
+        await sendDataViaJSONP(formData);
+
+        const caseNumber = document.getElementById('case-number').value;
+
+        Swal.fire({
+          icon: 'success',
+          title: 'บันทึกสำเร็จ!',
+          html: `<p class="text-gray-700">Case หมายเลข:</p><p class="text-lg font-semibold text-blue-600 mt-1">${caseNumber}</p>`,
+          confirmButtonColor: '#2563eb',
+          confirmButtonText: 'ปิด',
+          allowOutsideClick: false,
+          didOpen: () => {
+            let countDown = 2;
+            const timer = setInterval(() => {
+              countDown--;
+              if (countDown <= 0) {
+                clearInterval(timer);
+                Swal.close();
+                clearForm();
+                clearSearchForm();
+              }
+            }, 1000);
+          }
+        });
+      } catch (error) {
+        Swal.fire({
+          icon: 'error',
+          title: 'เกิดข้อผิดพลาด!',
+          text: 'ไม่สามารถบันทึกได้ ลองใหม่อีกครั้ง',
+          confirmButtonColor: '#2563eb',
+          confirmButtonText: 'ตกลง'
+        });
+      }
+    });
+
+    function sendDataViaJSONP(data) {
+      return new Promise((resolve, reject) => {
+        const callbackName = 'jsonpCallback_' + Date.now();
+        const params = new URLSearchParams(data);
+        params.append('callback', callbackName);
+
+        window[callbackName] = function(response) {
+          delete window[callbackName];
+          document.body.removeChild(script);
+          if (response && response.success) {
+            resolve(response);
+          } else {
+            reject(new Error(response?.message || 'Unknown error'));
+          }
+        };
+
+        const script = document.createElement('script');
+        script.src = `${SCRIPT_URL}?${params.toString()}`;
+        script.onerror = function() {
+          delete window[callbackName];
+          document.body.removeChild(script);
+          reject(new Error('Network error'));
+        };
+
+        document.body.appendChild(script);
+
+        setTimeout(() => {
+          if (window[callbackName]) {
+            delete window[callbackName];
+            if (script.parentNode) {
+              document.body.removeChild(script);
+            }
+            reject(new Error('Request timeout'));
+          }
+        }, 30000);
+      });
+    }
+
+    async function searchCase() {
+      const searchValue = document.getElementById('search-case').value.trim();
+
+      if (!searchValue) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'กรุณากรอกหมายเลข Case',
+          text: 'ระบุหมายเลข Case ที่ต้องการค้นหา',
+          confirmButtonColor: '#2563eb',
+          confirmButtonText: 'ตกลง'
+        });
+        return;
+      }
+
+      Swal.fire({
+        title: 'กำลังค้นหา...',
+        html: 'กรุณารอสักครู่',
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading();
+        }
+      });
+
+      try {
+        const result = await searchDataViaJSONP(searchValue);
+        Swal.close();
+
+        if (result && result.data && result.data.length > 0) {
+          displaySearchResults(result.data);
+        } else {
+          Swal.fire({
+            icon: 'info',
+            title: 'ไม่พบข้อมูล',
+            text: `ไม่พบ Case หมายเลข "${searchValue}"`,
+            confirmButtonColor: '#2563eb',
+            confirmButtonText: 'ตกลง'
+          });
+        }
+      } catch (error) {
+        Swal.fire({
+          icon: 'error',
+          title: 'เกิดข้อผิดพลาด!',
+          text: 'ไม่สามารถค้นหาได้ ลองใหม่อีกครั้ง',
+          confirmButtonColor: '#2563eb',
+          confirmButtonText: 'ตกลง'
+        });
+      }
+    }
+
+    function searchDataViaJSONP(caseNumber) {
+      return new Promise((resolve, reject) => {
+        const callbackName = 'jsonpCallback_' + Date.now();
+        const params = new URLSearchParams({
+          action: 'search',
+          caseNumber: caseNumber,
+          callback: callbackName
+        });
+
+        window[callbackName] = function(response) {
+          delete window[callbackName];
+          document.body.removeChild(script);
+          resolve(response);
+        };
+
+        const script = document.createElement('script');
+        script.src = `${SCRIPT_URL}?${params.toString()}`;
+        script.onerror = function() {
+          delete window[callbackName];
+          document.body.removeChild(script);
+          reject(new Error('Network error'));
+        };
+
+        document.body.appendChild(script);
+
+        setTimeout(() => {
+          if (window[callbackName]) {
+            delete window[callbackName];
+            if (script.parentNode) {
+              document.body.removeChild(script);
+            }
+            reject(new Error('Request timeout'));
+          }
+        }, 30000);
+      });
+    }
+
+    function displaySearchResults(data) {
+      const container = document.getElementById('search-results');
+      const content = document.getElementById('search-results-content');
+
+      let html = '';
+      data.forEach((item, index) => {
+        const formattedCurrentDate = formatThaiDateTimeFromISO(item.currentDate);
+
+        html += `
+          <div class="bg-gray-50 rounded-lg p-4 border border-gray-200" data-row="${item.row}">
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm mb-3">
+              <div><span class="font-medium text-gray-600">ลำดับ:</span> ${item.sequence || '-'}</div>
+              <div><span class="font-medium text-gray-600">วันที่:</span> ${formattedCurrentDate}</div>
+              <div class="col-span-2 md:col-span-1"><span class="font-medium text-gray-600">ชื่อ:</span> ${item.staffName || '-'}</div>
+              <div class="col-span-2"><span class="font-medium text-gray-600">Case:</span> <span class="font-semibold text-blue-600 text-base">${item.caseNumber || '-'}</span></div>
+              <div><span class="font-medium text-gray-600">ประเภท:</span> ${item.caseType || '-'}</div>
+            </div>
+            <div class="mb-3">
+              <span class="font-medium text-gray-600 text-sm block mb-1">ปัญหา:</span>
+              <p class="text-gray-800 text-sm bg-white p-3 rounded border">${item.caseProblem || '-'}</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label class="font-medium text-gray-600 text-sm block mb-2">สถานะ:</label>
+                <select id="edit-status-${index}" class="w-full px-3 py-2 border-2 border-gray-200 rounded text-sm text-gray-700 focus:outline-none focus:border-blue-500">
+                  <option value="ส่งต่อฝ่ายทะเบียนเพื่อตรวจสอบข้อมูล" ${item.status === 'ส่งต่อฝ่ายทะเบียนเพื่อตรวจสอบข้อมูล' ? 'selected' : ''}>ส่งต่อฝ่ายทะเบียน</option>
+                  <option value="ส่งต่อ OS เพื่อแก้ไข" ${item.status === 'ส่งต่อ OS เพื่อแก้ไข' ? 'selected' : ''}>ส่งต่อ OS</option>
+                  <option value="แก้ไขได้เองพร้อมปิดเคส" ${item.status === 'แก้ไขได้เองพร้อมปิดเคส' ? 'selected' : ''}>แก้ไขเสร็จแล้ว</option>
+                  <option value="ส่งต่อกลุ่มงานพิจารณา 1" ${item.status === 'ส่งต่อกลุ่มงานพิจารณา 1' ? 'selected' : ''}>ส่งต่อพิจารณา 1</option>
+                  <option value="ส่งต่อกลุ่มงานพัฒนาระบบ" ${item.status === 'ส่งต่อกลุ่มงานพัฒนาระบบ' ? 'selected' : ''}>ส่งต่อพัฒนาระบบ</option>
+                  <option value="ส่งต่อกลุ่มงานมติ ครม" ${item.status === 'ส่งต่อกลุ่มงานมติ ครม' ? 'selected' : ''}>ส่งต่อมติ ครม</option>
+                  <option value="แจ้งคำตอบของ OS ให้นายจ้างทราบพร้อมปิดเคส" ${item.status === 'แจ้งคำตอบของ OS ให้นายจ้างทราบพร้อมปิดเคส' ? 'selected' : ''}>แจ้งคำตอบของ OS</option>
+                  <option value="รอเอกสารเพิ่มเติม" ${item.status === 'รอเอกสารเพิ่มเติม' ? 'selected' : ''}>รออื่นๆ</option>
+                  <option value="ปิดเคส" ${item.status === 'ปิดเคส' ? 'selected' : ''}>ปิดเคส</option>
+                  <option value="ผู้ยื่นแจ้งยกเลิก Case" ${item.status === 'ผู้ยื่นแจ้งยกเลิก Case' ? 'selected' : ''}>ผู้ยื่นแจ้งยกเลิก Case</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-medium text-gray-600 text-sm block mb-2">วันเวลา:</label>
+                <input type="text" id="edit-datetime-${index}" readonly class="w-full px-3 py-2 border-2 border-gray-200 rounded text-sm text-gray-700 bg-gray-50">
+              </div>
+            </div>
+            <button onclick="updateCaseStatus(${item.row}, ${index})"
+              class="mt-3 w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2.5 rounded text-sm font-medium flex items-center justify-center gap-2 transition-all">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+              </svg>
+              บันทึกแก้ไข
+            </button>
+          </div>
+        `;
+      });
+
+      content.innerHTML = html;
+      container.classList.remove('hidden');
+
+      data.forEach((item, index) => {
+        const now = new Date();
+        document.getElementById(`edit-datetime-${index}`).value = formatDateTime(now);
+      });
+
+      const updateInterval = setInterval(() => {
+        const now = new Date();
+        data.forEach((item, index) => {
+          const element = document.getElementById(`edit-datetime-${index}`);
+          if (element) {
+            element.value = formatDateTime(now);
+          } else {
+            clearInterval(updateInterval);
+          }
+        });
+      }, 1000);
+    }
+
+    async function updateCaseStatus(row, index) {
+      const newStatus = document.getElementById(`edit-status-${index}`).value;
+      const newDatetime = document.getElementById(`edit-datetime-${index}`).value;
+
+      Swal.fire({
+        title: 'กำลังอัพเดท...',
+        html: 'กรุณารอสักครู่',
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading();
+        }
+      });
+
+      try {
+        const result = await updateDataViaJSONP(row, newStatus, newDatetime);
+
+        Swal.fire({
+          icon: 'success',
+          title: 'อัพเดทสำเร็จ!',
+          text: 'สถานะ Case ถูกอัพเดทแล้ว',
+          confirmButtonColor: '#2563eb',
+          confirmButtonText: 'ตกลง'
+        }).then(() => {
+          closeSearchResults();
+          document.getElementById('search-case').value = '';
+        });
+      } catch (error) {
+        Swal.fire({
+          icon: 'error',
+          title: 'เกิดข้อผิดพลาด!',
+          text: 'ไม่สามารถอัพเดทได้ ลองใหม่อีกครั้ง',
+          confirmButtonColor: '#2563eb',
+          confirmButtonText: 'ตกลง'
+        });
+      }
+    }
+
+    function updateDataViaJSONP(row, status, datetime) {
+      return new Promise((resolve, reject) => {
+        const callbackName = 'jsonpCallback_' + Date.now();
+        const params = new URLSearchParams({
+          action: 'update',
+          row: row,
+          status: status,
+          statusDatetime: datetime,
+          callback: callbackName
+        });
+
+        window[callbackName] = function(response) {
+          delete window[callbackName];
+          document.body.removeChild(script);
+          if (response && response.success) {
+            resolve(response);
+          } else {
+            reject(new Error(response?.message || 'Unknown error'));
+          }
+        };
+
+        const script = document.createElement('script');
+        script.src = `${SCRIPT_URL}?${params.toString()}`;
+        script.onerror = function() {
+          delete window[callbackName];
+          document.body.removeChild(script);
+          reject(new Error('Network error'));
+        };
+
+        document.body.appendChild(script);
+
+        setTimeout(() => {
+          if (window[callbackName]) {
+            delete window[callbackName];
+            if (script.parentNode) {
+              document.body.removeChild(script);
+            }
+            reject(new Error('Request timeout'));
+          }
+        }, 30000);
+      });
+    }
+
+    function closeSearchResults() {
+      document.getElementById('search-results').classList.add('hidden');
+    }
+
+    function editForm() {
+      Swal.fire({
+        icon: 'info',
+        title: 'ไม่สามารถแก้ไข',
+        html: '<p class="text-gray-600 text-base">คุณไม่สามารถแก้ไขข้อมูลได้แล้ว</p>',
+        confirmButtonColor: '#2563eb',
+        confirmButtonText: 'ตกลง'
+      });
+    }
+
+    function clearForm() {
+      document.getElementById('case-form').reset();
+      const now = new Date();
+      document.getElementById('current-date').value = formatDate(now);
+      document.getElementById('status-datetime').value = formatDateTime(now);
+    }
+
+    function clearSearchForm() {
+      document.getElementById('search-case').value = '';
+      document.getElementById('search-results').classList.add('hidden');
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d22d3bf70568960',t:'MTc3MTgwODg1NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
